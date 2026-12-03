@@ -21,8 +21,8 @@ Hi Siddhant,
 
 Here is my submission for the Buildemics Student Public Directory assignment.
 
-- Deployed app — [public URL]
-- GitHub repository — [repository URL]
+- Deployed app — https://buildemics-student-directory-tab3.onrender.com
+- GitHub repository — https://github.com/Harsh-e-star/buildemics-student-directory
 - One-minute walkthrough — [video URL]
 - Evaluator access — [open signup instructions or privately provisioned test login]
 

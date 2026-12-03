@@ -24,6 +24,7 @@ interface ProfileProvider {
   generate(source: string): Promise<unknown>;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { $schema: _ignored, ...profileJsonSchema } = z.toJSONSchema(profileSchema) as Record<string, unknown>;
 
 const groq: ProfileProvider = {
