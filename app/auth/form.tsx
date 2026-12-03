@@ -16,6 +16,8 @@ export function AuthForm({ signup, ready, invalid }: { signup: boolean; ready: b
       <input type="hidden" name="mode" value={signup ? "signup" : "login"} />
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Password<input name="password" type="password" minLength={8} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} required /></label>
+      {signup && <label>Confirm password<input name="confirm" type="password" minLength={8} maxLength={128} autoComplete="new-password" required
+        onInput={event => { const field = event.currentTarget; const password = (field.form?.elements.namedItem("password") as HTMLInputElement | null)?.value; field.setCustomValidity(field.value && field.value !== password ? "Passwords do not match." : ""); }} /></label>}
       <button className="button" disabled={pending || !ready}>{pending ? "Please wait…" : signup ? "Create account" : "Sign in"}</button>
       {status.message && <p role="status" className="notice">{status.message}</p>}
     </form>

@@ -13,8 +13,9 @@ export async function authenticate(_: AuthStatus, form: FormData): Promise<AuthS
   if (!result.success) return { message: "Enter a valid email and a password of 8 to 128 characters." };
   const client = await auth();
   if (form.get("mode") === "signup") {
+    if (form.get("confirm") !== form.get("password")) return { message: "Passwords do not match. Re-enter both fields." };
     const { data, error } = await client.auth.signUp(result.data);
-    if (error) return { message: error.status === 429 ? "Too many requests. Try again shortly." : "Signup could not be completed. Check your email or try signing in." };
+    if (error) return { message: error.status === 429 ? "Too many signups right now. Please wait a few minutes and try again." : "Signup could not be completed. Check your email or try signing in." };
     if (data.session) redirect("/dashboard");
     return { message: "Check your inbox for a confirmation link, then sign in." };
   }
