@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, FlaskConical, Search, Sparkles } from "lucide-react";
+import { BadgeCheck, FlaskConical, Search, Sparkles } from "lucide-react";
 import { publicProfiles } from "../lib/db";
 import { initials, searchProfiles, type PublicProfile } from "../lib/profile";
 
@@ -14,7 +14,7 @@ export function Badge() {
 function Card({ profile, index }: { profile: PublicProfile; index: number }) {
   const work = profile.research[0] ?? profile.projects[0];
   return <Link href={`/students/${profile.slug}`} className={`student-card ${profile.verified ? "featured" : ""}`} aria-label={`View ${profile.name}'s profile`}>
-    <div className="card-top"><span className={`avatar tone-${index % 5}`}>{initials(profile.name)}</span><ArrowUpRight size={19} aria-hidden className="card-arrow" /></div>
+    <div className="card-top"><span className={`avatar tone-${index % 5}`}>{initials(profile.name)}</span><span className="card-affordance" aria-hidden>View profile</span></div>
     {profile.verified && <Badge />}
     <h3>{profile.name}</h3>
     <p className="subject">{[profile.sample && "Fictional sample", profile.subject, profile.grade && `Grade ${profile.grade}`, profile.school].filter(Boolean).join(" · ")}</p>
@@ -46,7 +46,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
     </div></section>
     <section className="shell directory" id="directory" aria-label="Search student profiles">
       <form action="/" className="filters">
-        <div className="search"><Search size={20} aria-hidden /><input type="search" name="q" aria-label="Search students" placeholder="Search students, skills or projects" defaultValue={filters.q} /><button className="button" type="submit">Search</button></div>
+        <div className="search"><Search size={20} aria-hidden /><input type="search" name="q" aria-label="Search students" placeholder="Search the directory" defaultValue={filters.q} /><button className="button" type="submit">Search</button></div>
         <div className="facets">
           {facet("subject", "All subjects", profiles.map(profile => profile.subject))}
           {facet("grade", "All grades", profiles.map(profile => profile.grade))}
