@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+const bounded = (length: number) => z.string().trim().max(length);
+const url = bounded(400).refine(value => {
+  if (!value) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" && !parsed.username && !parsed.password;
+  } catch { return false; }
+}, "Use a valid HTTPS link.");
+
+export const projectSchema = z.object({
+  title: bounded(100).min(1), summary: bounded(600), approach: bounded(500),
+  outcome: bounded(500), url,
+});
+export const profileSchema = z.object({
+  name: bounded(80), headline: bounded(140), school: bounded(120), grade: bounded(30),
+  subject: bounded(70), about: bounded(1200), skills: z.array(bounded(40).min(1)).max(12),
+  interests: z.array(bounded(60).min(1)).max(8),
+  research: z.array(projectSchema).max(6), projects: z.array(projectSchema).max(6),
+  achievements: z.array(bounded(180).min(1)).max(8), links: z.array(url.refine(Boolean, "Enter a link.")).max(6),
+});
+export const empty = profileSchema.parse({
+  name: "", headline: "", school: "", grade: "", subject: "", about: "",
+  skills: [], interests: [], research: [], projects: [], achievements: [], links: [],
+});
+export type Profile = z.infer<typeof profileSchema>;
+export type PublicProfile = Profile & { slug: string; verified: boolean; sample?: boolean; updated?: string };
+
+export const redact = (value: string) => value
+  .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, "[redacted]")
+  .replace(/(?<!\w)(?:\+?\d[\s().-]*){9,15}(?!\w)/g, "[redacted]");
+
+export function publicSnapshot(profile: Profile, showSchool: boolean, showGrade: boolean): Profile {
+  const clean = (entry: unknown): unknown => {
+    if (typeof entry === "string") return /^https:\/\/\S+$/.test(entry) ? entry : redact(entry);
+    if (Array.isArray(entry)) return entry.map(clean);
+    if (entry && typeof entry === "object") return Object.fromEntries(
+      Object.entries(entry).map(([key, value]) => [key, clean(value)]),
+    );
+    return entry;
+  };
+  return profileSchema.parse(clean({ ...profile, school: showSchool ? profile.school : "", grade: showGrade ? profile.grade : "" }));
+}
+
+export function searchProfiles(profiles: PublicProfile[], query: { q?: string; subject?: string; grade?: string; skill?: string; topic?: string; featured?: string }) {
+  const terms = (query.q ?? "").toLowerCase().match(/[\p{L}\p{N}+#.-]+/gu) ?? [];
+  return profiles.filter(profile => {
+    if (query.featured === "1" && !profile.verified) return false;
+    if (query.subject && profile.subject !== query.subject) return false;
+    if (query.grade && profile.grade !== query.grade) return false;
+    if (query.skill && !profile.skills.includes(query.skill)) return false;
+    if (query.topic && !profile.interests.includes(query.topic)) return false;
+    const searchable = [
+      profile.name, profile.headline, profile.school, profile.subject, profile.about,
+      ...profile.skills, ...profile.interests,
+      ...[...profile.research, ...profile.projects].flatMap(item => [item.title, item.summary]),
+    ].join(" ").toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  }).sort((a, b) => Number(b.verified) - Number(a.verified) || (b.updated ?? "").localeCompare(a.updated ?? ""));
+}
+
+export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+export const slugFor = (name: string, suffix: string) => {
+  const base = name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 55).replace(/^-|-$/g, "");
+  return `${base || "student"}-${suffix}`;
+};
