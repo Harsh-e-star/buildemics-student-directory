@@ -41,6 +41,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
       <div className="hero-copy"><p className="eyebrow"><Sparkles size={16} aria-hidden /> THE BUILDEMICS COMMUNITY</p>
         <h1>Young minds. Real research<span>.</span></h1>
         <p>Meet the next generation of researchers and builders. Explore the questions they ask, the projects they make, and the skills they’re developing.</p>
+        <div className="hero-stats"><span><strong>{profiles.length}</strong> students</span><span><strong>{profiles.filter(p => p.verified).length}</strong> Buildemics researchers</span><span><strong>{new Set(profiles.map(p => p.subject).filter(Boolean)).size}</strong> subjects</span></div>
       </div>
       <div className="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
     </div></section>
