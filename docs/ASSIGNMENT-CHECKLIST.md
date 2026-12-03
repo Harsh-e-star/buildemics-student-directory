@@ -9,10 +9,10 @@
 | Public SSR profiles, Person JSON-LD, sitemap, robots.txt and llms.txt | Implemented and locally verified | Public HTTP and Chromium checks. External indexing remains unverified. |
 | Copy link and per-profile OG image | Implemented | OG image verified by HTTP. Clipboard requires an environment that grants browser clipboard access. |
 | Signup, login, session persistence and dashboard | Implemented, external verification pending | Supabase integration requires a project and a confirmed test account. Anonymous dashboard redirect passed locally. |
-| Explicit consent, private editing, preview, publishing and withdrawal | Implemented, external verification pending | Dashboard actions, database constraints and opt-in Playwright scenario. |
-| Resume input and project notes | Implemented | Real text extraction and spoofed signature test passed. Authenticated submission awaits integration verification. |
+| Explicit consent, private editing, preview, publishing and withdrawal | Implemented, external verification pending | Embedded Postgres constraints and a passing Playwright workflow against simulated services. |
+| Resume input and project notes | Implemented | Real PDF extraction passed in unit tests and in the fixture-backed browser workflow. |
 | Real AI and editable output | Implemented, live provider verification pending | Groq HTTP integration and schema tests using a fake response. |
-| School and grade privacy | Implemented, local serializer verified | Unit tests; configured end-to-end scenario covers school exclusion and withdrawal. |
+| School and grade privacy | Implemented, local serializer verified | Unit tests and the fixture-backed browser workflow cover school exclusion and withdrawal. |
 | Semantic search, OCR, project attachments, admin UI | Out of scope for the MVP | Browse uses keyword search. Text PDFs and project notes are supported; operator SQL sets researcher flags. |
 | Production build | Implemented and locally verified | Next.js production build. |
 | Public deployment, live URL, GitHub URL, recorded demo | Pending external setup | See deployment instructions and demo script. |

@@ -32,15 +32,29 @@ export const redact = (value: string) => value
   .replace(/(?<!\w)(?:\+?\d[\s().-]*){9,15}(?!\w)/g, "[redacted]");
 
 export function publicSnapshot(profile: Profile, showSchool: boolean, showGrade: boolean): Profile {
-  const clean = (entry: unknown): unknown => {
-    if (typeof entry === "string") return /^https:\/\/\S+$/.test(entry) ? entry : redact(entry);
-    if (Array.isArray(entry)) return entry.map(clean);
-    if (entry && typeof entry === "object") return Object.fromEntries(
-      Object.entries(entry).map(([key, value]) => [key, clean(value)]),
-    );
-    return entry;
+  const school = !showSchool && profile.school.length >= 4
+    ? new RegExp(profile.school.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi")
+    : undefined;
+  const clean = (text: string) => redact(school ? text.replace(school, "[school hidden]") : text);
+  const boundedText = (text: string, length: number) => clean(text).slice(0, length).trim();
+  const cleanLink = (link: string) => {
+    if (!link) return "";
+    try {
+      const decoded = decodeURIComponent(link);
+      return clean(decoded) === decoded ? link : "";
+    } catch { return ""; }
   };
-  return profileSchema.parse(clean({ ...profile, school: showSchool ? profile.school : "", grade: showGrade ? profile.grade : "" }));
+  const cleanProject = (item: z.infer<typeof projectSchema>) => ({
+    title: boundedText(item.title, 100), summary: boundedText(item.summary, 600), approach: boundedText(item.approach, 500),
+    outcome: boundedText(item.outcome, 500), url: cleanLink(item.url),
+  });
+  return {
+    name: boundedText(profile.name, 80), headline: boundedText(profile.headline, 140), about: boundedText(profile.about, 1200),
+    subject: boundedText(profile.subject, 70), school: showSchool ? redact(profile.school).slice(0, 120).trim() : "", grade: showGrade ? boundedText(profile.grade, 30) : "",
+    skills: profile.skills.map(skill => boundedText(skill, 40)), interests: profile.interests.map(interest => boundedText(interest, 60)),
+    research: profile.research.map(cleanProject), projects: profile.projects.map(cleanProject),
+    achievements: profile.achievements.map(achievement => boundedText(achievement, 180)), links: profile.links.map(cleanLink).filter(Boolean),
+  };
 }
 
 export function searchProfiles(profiles: PublicProfile[], query: { q?: string; subject?: string; grade?: string; skill?: string; topic?: string; featured?: string }) {

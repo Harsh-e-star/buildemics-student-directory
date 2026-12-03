@@ -13,11 +13,12 @@ test("search combines skill, subject, grade and project text and puts researcher
   assert.ok(results.slice(3).every(p => !p.verified));
 });
 test("snapshot hides school and grade, strips extra fields, and masks common contact details", () => {
-  const profile = { ...empty, name: "Avery", school: "Private school", grade: "9", about: "Contact me via student@example.org or 9876543210", email: "hidden@example.org" };
+  const profile = { ...empty, name: "Avery", school: "Private school", grade: "9", about: "Private school. Contact me via student@example.org or 9876543210", links: ["https://example.org/student%40example.org", "https://example.org/project"], email: "hidden@example.org" };
   const publicView = publicSnapshot(profile, false, false);
   assert.equal(publicView.school, "");
   assert.equal(publicView.grade, "");
-  assert.equal(publicView.about, "Contact me via [redacted] or [redacted]");
+  assert.equal(publicView.about, "[school hidden]. Contact me via [redacted] or [redacted]");
+  assert.deepEqual(publicView.links, ["https://example.org/project"]);
   assert.ok(!Object.hasOwn(publicView, "email"));
   assert.equal(publicSnapshot(profile, true, true).school, profile.school);
 });

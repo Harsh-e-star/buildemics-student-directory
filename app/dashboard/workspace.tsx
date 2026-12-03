@@ -140,7 +140,7 @@ export function Workspace({ row, aiReady }: { row: Row; aiReady: boolean }) {
         </ActionForm>
       </>}
       {step === 1 && <Sources revision={row.revision} aiReady={aiReady} />}
-      {step === 2 && <Editor key={row.revision} row={row} />}
+      {step === 2 && <Editor row={row} />}
       {step === 3 && <Preview row={row} />}
     </section>
   </div>;
